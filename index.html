@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-08-09a recibo-pago-adelantado -->
+<!-- build 2026-08-09b comparativo-presupuestos -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -385,6 +385,7 @@ td.gan{color:var(--ok);font-weight:600} td.gan.neg{color:var(--rojo)}
     <button data-tab="tareas" onclick="irTab('tareas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Tareas</span><span class="bd" id="bdTareas">0</span></button>
     <button data-tab="proveedores" onclick="irTab('proveedores')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>Proveedores</span></button>
     <button data-tab="inventario" onclick="irTab('inventario')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8.7L12 13l8.7-4.3M12 22V13"/></svg><span>Inventario</span></button>
+    <button data-tab="comparativos" onclick="irTab('comparativos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="14"/></svg><span>Comparativos</span></button>
     <button data-tab="facturacion" onclick="irTab('facturacion')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Facturación</span><span class="bd" id="bdFact">0</span></button>
     <button data-tab="gwm" onclick="irTab('gwm')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13"/><path d="M4 13h16v4a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="15.5" r="0.5"/><circle cx="16.5" cy="15.5" r="0.5"/></svg><span>GWM</span></button>
     <button data-tab="contable" onclick="irTab('contable')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Libro contable</span></button>
@@ -580,6 +581,31 @@ td.gan{color:var(--ok);font-weight:600} td.gan.neg{color:var(--rojo)}
 
 
 <!-- ================= TURNOS ================= -->
+<style>
+.comp-grid{display:grid;gap:8px;align-items:stretch}
+.comp-grid .hcell{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--gris2);display:flex;align-items:center;gap:5px;padding:2px 0}
+.comp-grid .provhead{gap:4px}
+.comp-grid .provhead input{font-weight:700}
+.comp-itemname{display:flex;align-items:center;gap:5px}
+.comp-itemname input{width:100%;font-weight:600}
+.comp-cell{border:1px solid var(--borde);border-radius:9px;padding:7px;background:#fafbfc;display:flex;flex-direction:column;gap:5px}
+.comp-opt{display:grid;grid-template-columns:17px 1fr 92px 18px;gap:4px;align-items:center}
+.comp-opt input{padding:5px 7px;font-size:12px}
+.comp-opt .opt-eleg{width:15px;height:15px;padding:0;margin:0 auto}
+.comp-opt.barato .opt-precio{background:#e3f5ee;border-color:#0e8a5f;font-weight:700}
+.comp-x{background:none;border:none;color:var(--rojo);font-weight:700;cursor:pointer;font-size:15px;line-height:1;padding:0}
+.comp-total{font-family:var(--mono);font-weight:800;font-size:14px;padding:9px 8px;border-radius:9px;text-align:center;background:#f1f3f6;display:flex;align-items:center;justify-content:center}
+.comp-total.barato{background:#e3f5ee;color:#0e8a5f}
+</style>
+<section id="tab-comparativos" hidden>
+  <div class="cab">
+    <div><h1>Comparativo de presupuestos</h1><p>Compará precios de varios proveedores para un mismo trabajo. Cargá las marcas y precios, marcá la elegida y mirá cuánto sale con cada uno.</p></div>
+    <button class="btn" onclick="nuevoComparativo()">+ Nuevo comparativo</button>
+  </div>
+  <div class="toolbar"><div class="f crecer"><label>Buscar</label><input id="fCompQ" placeholder="Título, vehículo, proveedor, ítem…" oninput="renderComparativos()"></div></div>
+  <div id="compLista"></div>
+</section>
+
 <section id="tab-gwm" hidden>
   <div class="cab">
     <div><h1>GWM · Facturación en tanda</h1></div>
@@ -1063,6 +1089,31 @@ td.gan{color:var(--ok);font-weight:600} td.gan.neg{color:var(--rojo)}
   </div>
 </div>
 
+<!-- ============ MODAL COMPARATIVO ============ -->
+<div class="velo" id="vComp">
+  <div class="modal">
+    <div class="m-cab"><h3>Comparativo de presupuestos</h3><button class="cerrar" onclick="cerrar('vComp')">×</button></div>
+    <div class="m-cuerpo">
+      <div class="grid2" style="gap:12px;align-items:end">
+        <div class="campo" style="margin:0"><label>Título (trabajo / vehículo)</label><input id="compTitulo" placeholder="Ej: Nissan Frontier 2024 — frenos traseros"></div>
+        <div class="campo" style="margin:0;max-width:180px"><label>Fecha</label><input type="date" id="compFecha"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 10px;flex-wrap:wrap">
+        <div style="font-size:11.5px;color:var(--gris);line-height:1.5;max-width:620px">Cada proveedor es una columna. En cada celda cargá las marcas con su precio y tocá el ✓ de la que elegís. El <b style="color:#0e8a5f">más barato</b> de cada fila se resalta solo, y abajo ves el total por proveedor.</div>
+        <button class="btn blanco mini" onclick="compAddItem()">+ Ítem</button>
+      </div>
+      <div id="compGrid"></div>
+    </div>
+    <div class="foot-modal">
+      <button class="btn rojo" id="compBorrar" onclick="borrarComparativo()" hidden>Eliminar</button>
+      <div class="der">
+        <button class="btn blanco" onclick="imprimirComparativoEditor()">Imprimir / PDF</button>
+        <button class="btn" onclick="guardarComparativo()">Guardar comparativo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ============ MODAL PAGO ============ -->
 <div class="velo" id="vPago">
   <div class="modal chico">
@@ -1517,7 +1568,7 @@ if(!db){
    tiempo (_m) y al recibir cambios remotos se fusiona por id: gana el más nuevo de
    CADA registro, así dos compus editando órdenes distintas ya no se pisan.
    Las bajas se registran como tumbas (_tomb: id->timestamp). */
-const SYNC_COLS=['ots','clientes','provs','proveedores','inv','tareas','turnos','conta','pagos','facturas','preentregas','provPagos','movs','gwmPlantillas'];
+const SYNC_COLS=['ots','clientes','provs','proveedores','inv','tareas','turnos','conta','pagos','facturas','preentregas','provPagos','movs','gwmPlantillas','comparativos'];
 let _syncSnap=null, _applyingRemote=false;
 function _hashStr(s){ let h=5381; for(let i=0;i<s.length;i++){ h=((h*33)^s.charCodeAt(i))>>>0; } return h.toString(36); }
 function _stripVol(r){ const c={}; for(const k in r){ if(k==='_m'||k==='adj'||k==='_adjLocal') continue; c[k]=r[k]; } return c; }
@@ -1562,7 +1613,7 @@ function sigDB(d){ const parts=[]; SYNC_COLS.forEach(col=>{ const ids=(d[col]||[
 function normalizarDB(){
   db.ots=db.ots||[]; db.provs=db.provs||[]; db.inv=db.inv||[]; db.movs=db.movs||[];
   db.pagos=db.pagos||[]; db.facturas=db.facturas||[]; db.turnos=db.turnos||[]; db.conta=db.conta||[]; db.proveedores=db.proveedores||[]; db.preentregas=db.preentregas||[];
-  db.clientes=db.clientes||[]; db.tareas=db.tareas||[]; db.provPagos=db.provPagos||[]; db.gwmPlantillas=db.gwmPlantillas||[];
+  db.clientes=db.clientes||[]; db.tareas=db.tareas||[]; db.provPagos=db.provPagos||[]; db.gwmPlantillas=db.gwmPlantillas||[]; db.comparativos=db.comparativos||[];
   db.preentregas.forEach(pe=>{ if(pe.fFact===undefined) pe.fFact = pe.f||''; });
   db.cfg=db.cfg||{}; db.cfg.AT=db.cfg.AT||{rz:'ALL TERRAIN SRL',sub:'4X4 SERVICE · EST. 1991',cuit:'',dir:'',tel:'',mail:''};
   db.cfg.TQ=db.cfg.TQ||{rz:'TERRA QUATTRO SRL',sub:'GWM',cuit:'',dir:'',tel:'',mail:''};
@@ -4603,6 +4654,224 @@ function armarHoja(o, modo){
 }
 
 /* ================= INIT ================= */
+/* ================= COMPARATIVO DE PRESUPUESTOS ================= */
+let compEdit = null;
+function nuevoCompItem(){ return { id:uid(), nombre:'', celdas:{} }; }
+function nuevoComparativo(){
+  compEdit = { id:uid(), titulo:'', fecha:hoy(), prov:[{id:uid(),nombre:''},{id:uid(),nombre:''}], items:[ nuevoCompItem() ] };
+  compAbrirEditor(true);
+}
+function abrirComparativo(id){
+  const c=(db.comparativos||[]).find(x=>x.id===id); if(!c) return;
+  compEdit = JSON.parse(JSON.stringify(c));
+  if(!compEdit.prov || !compEdit.prov.length) compEdit.prov=[{id:uid(),nombre:''}];
+  if(!compEdit.items || !compEdit.items.length) compEdit.items=[ nuevoCompItem() ];
+  compEdit.items.forEach(it=>{ it.celdas=it.celdas||{}; });
+  compAbrirEditor(false);
+}
+function compAbrirEditor(nuevo){
+  $('compTitulo').value = compEdit.titulo||'';
+  $('compFecha').value = compEdit.fecha||hoy();
+  $('compBorrar').hidden = !!nuevo;
+  compRenderEditor();
+  $('vComp').classList.add('on');
+}
+function compRenderEditor(){
+  if(!$('compGrid')) return;
+  const prov=compEdit.prov, items=compEdit.items;
+  const cols = 'minmax(150px,210px) repeat('+prov.length+',minmax(170px,1fr)) 104px';
+  const minW = 170 + prov.length*190 + 110;
+  let h='<div class="scrollx"><div id="compGridInner" class="comp-grid" style="grid-template-columns:'+cols+';min-width:'+minW+'px">';
+  // encabezado
+  h+='<div class="hcell">Ítem</div>';
+  prov.forEach(pp=>{
+    h+='<div class="hcell provhead"><input class="comp-prov" data-pid="'+pp.id+'" value="'+esc(pp.nombre||'')+'" placeholder="Proveedor" oninput="compRecalc()"><button class="comp-x" title="Quitar proveedor" onclick="compDelProv(\''+pp.id+'\')">×</button></div>';
+  });
+  h+='<div class="hcell" style="justify-content:flex-start"><button class="btn blanco mini" onclick="compAddProv()">+ Prov.</button></div>';
+  // items
+  items.forEach(it=>{
+    h+='<div class="comp-itemname"><input class="comp-item-nombre" data-iid="'+it.id+'" value="'+esc(it.nombre||'')+'" placeholder="Ej: Pastilla trasera" oninput="compRecalc()"><button class="comp-x" title="Quitar ítem" onclick="compDelItem(\''+it.id+'\')">×</button></div>';
+    prov.forEach(pp=>{
+      const opts=(it.celdas&&it.celdas[pp.id])||[];
+      h+='<div class="comp-cell" data-iid="'+it.id+'" data-pid="'+pp.id+'">';
+      opts.forEach((o,oi)=>{
+        h+='<div class="comp-opt">'+
+          '<input class="opt-eleg" type="checkbox" '+(o.elegida?'checked':'')+' title="Marcar como elegida" onclick="compElegir(\''+it.id+'\',\''+pp.id+'\','+oi+')">'+
+          '<input class="opt-marca" value="'+esc(o.marca||'')+'" placeholder="Marca" oninput="compRecalc()">'+
+          '<input class="opt-precio" type="number" min="0" value="'+(o.precio!=null&&o.precio!==''&&o.precio!==0?o.precio:(o.precio===0&&(o.marca||'')?0:''))+'" placeholder="0" oninput="compRecalc()">'+
+          '<button class="comp-x" title="Quitar" onclick="compDelOpt(\''+it.id+'\',\''+pp.id+'\','+oi+')">×</button>'+
+        '</div>';
+      });
+      h+='<button class="btn fantasma mini" style="align-self:flex-start;padding:2px 4px" onclick="compAddOpt(\''+it.id+'\',\''+pp.id+'\')">+ opción</button>';
+      h+='</div>';
+    });
+    h+='<div></div>';
+  });
+  // totales
+  h+='<div class="hcell" style="font-size:12.5px;color:var(--tinta);font-weight:800">Total</div>';
+  prov.forEach(pp=>{ h+='<div class="comp-total" data-pid="'+pp.id+'">—</div>'; });
+  h+='<div></div>';
+  h+='</div></div>';
+  $('compGrid').innerHTML=h;
+  compRecalc();
+}
+function compLeerDOM(){
+  if(!$('compGrid')||!compEdit) return;
+  compEdit.titulo=$('compTitulo').value.trim();
+  compEdit.fecha=$('compFecha').value||hoy();
+  compEdit.prov=[...$('compGrid').querySelectorAll('.comp-prov')].map(el=>({id:el.dataset.pid,nombre:el.value.trim()}));
+  compEdit.items=compEdit.items.map(it=>{
+    const nameEl=$('compGrid').querySelector('.comp-item-nombre[data-iid="'+it.id+'"]');
+    const nombre=nameEl?nameEl.value.trim():(it.nombre||'');
+    const celdas={};
+    compEdit.prov.forEach(pp=>{
+      const cell=$('compGrid').querySelector('.comp-cell[data-iid="'+it.id+'"][data-pid="'+pp.id+'"]');
+      if(!cell){ celdas[pp.id]=(it.celdas&&it.celdas[pp.id])||[]; return; }
+      celdas[pp.id]=[...cell.querySelectorAll('.comp-opt')].map(o=>({
+        marca:o.querySelector('.opt-marca').value.trim(),
+        precio:+o.querySelector('.opt-precio').value||0,
+        elegida:o.querySelector('.opt-eleg').checked
+      }));
+    });
+    return { id:it.id, nombre, celdas };
+  });
+}
+function compAddProv(){ compLeerDOM(); compEdit.prov.push({id:uid(),nombre:''}); compRenderEditor(); }
+function compDelProv(pid){ compLeerDOM(); if(compEdit.prov.length<=1) return toast('Tenés que dejar al menos un proveedor.'); compEdit.prov=compEdit.prov.filter(x=>x.id!==pid); compEdit.items.forEach(it=>{ if(it.celdas) delete it.celdas[pid]; }); compRenderEditor(); }
+function compAddItem(){ compLeerDOM(); compEdit.items.push(nuevoCompItem()); compRenderEditor(); }
+function compDelItem(iid){ compLeerDOM(); compEdit.items=compEdit.items.filter(x=>x.id!==iid); if(!compEdit.items.length) compEdit.items=[nuevoCompItem()]; compRenderEditor(); }
+function compAddOpt(iid,pid){ compLeerDOM(); const it=compEdit.items.find(x=>x.id===iid); if(!it) return; it.celdas=it.celdas||{}; it.celdas[pid]=it.celdas[pid]||[]; it.celdas[pid].push({marca:'',precio:0,elegida:false}); compRenderEditor(); }
+function compDelOpt(iid,pid,oi){ compLeerDOM(); const it=compEdit.items.find(x=>x.id===iid); if(it&&it.celdas&&it.celdas[pid]) it.celdas[pid].splice(oi,1); compRenderEditor(); }
+function compElegir(iid,pid,oi){ compLeerDOM(); const it=compEdit.items.find(x=>x.id===iid); if(it&&it.celdas&&it.celdas[pid]){ const arr=it.celdas[pid]; const was=arr[oi]&&arr[oi].elegida; arr.forEach((o,k)=>{ o.elegida=(k===oi)?!was:false; }); } compRenderEditor(); }
+function compRecalc(){
+  if(!$('compGrid')||!compEdit) return;
+  const totals={}; compEdit.prov.forEach(pp=>totals[pp.id]=0);
+  compEdit.items.forEach(it=>{
+    let rowMin=Infinity;
+    const cells=compEdit.prov.map(pp=>{
+      const cell=$('compGrid').querySelector('.comp-cell[data-iid="'+it.id+'"][data-pid="'+pp.id+'"]');
+      const arr=cell?[...cell.querySelectorAll('.comp-opt')].map(o=>({el:o,precio:+o.querySelector('.opt-precio').value||0,eleg:o.querySelector('.opt-eleg').checked})):[];
+      arr.forEach(a=>{ if(a.precio>0&&a.precio<rowMin) rowMin=a.precio; });
+      return {pid:pp.id,arr};
+    });
+    cells.forEach(cd=>{
+      let eleg=null,cmin=Infinity;
+      cd.arr.forEach(a=>{
+        a.el.classList.toggle('barato', a.precio>0 && a.precio===rowMin);
+        if(a.eleg&&a.precio>0) eleg=a.precio;
+        if(a.precio>0&&a.precio<cmin) cmin=a.precio;
+      });
+      totals[cd.pid]+= (eleg!=null?eleg:(cmin<Infinity?cmin:0));
+    });
+  });
+  let minTot=Infinity; Object.keys(totals).forEach(k=>{ if(totals[k]>0&&totals[k]<minTot) minTot=totals[k]; });
+  compEdit.prov.forEach(pp=>{
+    const el=$('compGrid').querySelector('.comp-total[data-pid="'+pp.id+'"]'); if(!el) return;
+    const v=totals[pp.id]||0;
+    el.innerHTML = v>0 ? money(v) : '<span style="color:var(--gris2)">—</span>';
+    el.classList.toggle('barato', v>0 && v===minTot);
+  });
+}
+function guardarComparativo(){
+  compLeerDOM();
+  if(!compEdit.titulo){ return toast('Poné un título (ej: Nissan Frontier 2024).'); }
+  compEdit.items.forEach(it=>{ if(it.celdas) Object.keys(it.celdas).forEach(pid=>{ it.celdas[pid]=(it.celdas[pid]||[]).filter(o=>(o.marca||'')||(+o.precio||0)>0); }); });
+  const ex=(db.comparativos||[]).find(c=>c.id===compEdit.id);
+  if(ex){ Object.assign(ex, compEdit); } else { db.comparativos=db.comparativos||[]; db.comparativos.push(compEdit); }
+  guardar(); render(); cerrar('vComp'); toast('Comparativo guardado.');
+}
+function borrarComparativo(){
+  if(!compEdit) return;
+  if(!confirm('¿Eliminar el comparativo «'+(compEdit.titulo||'sin título')+'»? No se puede deshacer.')) return;
+  db.comparativos=(db.comparativos||[]).filter(c=>c.id!==compEdit.id);
+  guardar(); render(); cerrar('vComp'); toast('Comparativo eliminado.');
+}
+function compResumen(c){
+  const prov=c.prov||[], items=c.items||[]; const totals={}; prov.forEach(pp=>totals[pp.id]=0);
+  items.forEach(it=>{ prov.forEach(pp=>{
+    const opts=(it.celdas&&it.celdas[pp.id])||[]; let eleg=null,cmin=Infinity;
+    opts.forEach(o=>{ const v=+o.precio||0; if(o.elegida&&v>0) eleg=v; if(v>0&&v<cmin) cmin=v; });
+    totals[pp.id]+= (eleg!=null?eleg:(cmin<Infinity?cmin:0));
+  }); });
+  let best=null,bestV=Infinity; prov.forEach(pp=>{ const v=totals[pp.id]; if(v>0&&v<bestV){ bestV=v; best=pp; } });
+  return { totals, best, bestV };
+}
+function renderComparativos(){
+  const box=$('compLista'); if(!box) return;
+  const q=($('fCompQ')&&$('fCompQ').value||'').toLowerCase().trim();
+  let l=(db.comparativos||[]).slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  if(q) l=l.filter(c=>((c.titulo||'')+' '+(c.prov||[]).map(x=>x.nombre).join(' ')+' '+(c.items||[]).map(x=>x.nombre).join(' ')).toLowerCase().includes(q));
+  if(!l.length){ box.innerHTML='<div class="panelbox"><div class="vacio" style="padding:34px">'+(q?'Ningún comparativo coincide con la búsqueda.':'Todavía no armaste ningún comparativo. Tocá «+ Nuevo comparativo» para empezar.')+'</div></div>'; return; }
+  box.innerHTML=l.map(c=>{
+    const r=compResumen(c);
+    const chips=(c.prov||[]).filter(pp=>(pp.nombre||'').trim()).map(pp=>{
+      const t=r.totals[pp.id]||0, isBest=r.best&&pp.id===r.best.id&&t>0;
+      return '<span class="chip sin" style="font-size:11px;'+(isBest?'color:#0e8a5f;background:#e3f5ee;font-weight:700':'color:var(--gris);background:#f1f3f6')+'">'+esc(pp.nombre)+(t>0?': '+money(t):'')+(isBest?' ✓':'')+'</span>';
+    }).join(' ');
+    return '<div class="panelbox" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px">'+
+      '<div style="min-width:0"><div style="font-weight:700;font-size:15px">'+esc(c.titulo||'Sin título')+'</div>'+
+      '<div style="font-size:11.5px;color:var(--gris2);margin:3px 0 8px">'+fFecha(c.fecha)+' · '+(c.items||[]).length+' ítems · '+(c.prov||[]).filter(pp=>(pp.nombre||'').trim()).length+' proveedores</div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">'+(chips||'<span style="color:var(--gris2);font-size:11.5px">Sin precios cargados</span>')+'</div></div>'+
+      '<div style="display:flex;gap:6px;flex-shrink:0">'+
+        '<button class="btn blanco mini" onclick="abrirComparativo(\''+c.id+'\')">Abrir</button>'+
+        '<button class="btn blanco mini" onclick="imprimirComparativo(\''+c.id+'\')">Imprimir</button>'+
+      '</div></div></div>';
+  }).join('');
+}
+function imprimirComparativo(id){ const c=(db.comparativos||[]).find(x=>x.id===id); if(c) imprimirComparativoObj(c); }
+function imprimirComparativoEditor(){ compLeerDOM(); imprimirComparativoObj(compEdit); }
+function imprimirComparativoObj(c){
+  const prov=(c.prov||[]).filter(pp=>(pp.nombre||'').trim()!=='');
+  const items=(c.items||[]);
+  if(!prov.length) return toast('Cargá al menos un proveedor con nombre.');
+  const r=compResumen(c);
+  const ths='<th class="it">Ítem</th>'+prov.map(pp=>'<th>'+esc(pp.nombre)+'</th>').join('');
+  const filas=items.map(it=>{
+    let rowMin=Infinity;
+    prov.forEach(pp=>((it.celdas&&it.celdas[pp.id])||[]).forEach(o=>{ const v=+o.precio||0; if(v>0&&v<rowMin) rowMin=v; }));
+    const tds=prov.map(pp=>{
+      const opts=(it.celdas&&it.celdas[pp.id])||[];
+      if(!opts.length) return '<td class="mut">—</td>';
+      return '<td>'+opts.map(o=>{ const v=+o.precio||0; const cls=(o.elegida?'eleg ':'')+(v>0&&v===rowMin?'barato':''); return '<div class="opt '+cls.trim()+'">'+(o.marca?'<span class="mk">'+esc(o.marca)+'</span> ':'')+(v>0?money(v):'—')+(o.elegida?' ✓':'')+'</div>'; }).join('')+'</td>';
+    }).join('');
+    return '<tr><th class="it">'+esc(it.nombre||'—')+'</th>'+tds+'</tr>';
+  }).join('');
+  const totRow='<tr class="tot"><th class="it">Total</th>'+prov.map(pp=>{ const v=r.totals[pp.id]||0, best=r.best&&pp.id===r.best.id&&v>0; return '<td class="'+(best?'barato':'')+'">'+(v>0?money(v)+(best?' ✓':''):'—')+'</td>'; }).join('')+'</tr>';
+  const html='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comparativo '+esc(c.titulo||'')+'</title>'+
+    '<style>'+
+    '*{box-sizing:border-box;margin:0;padding:0}'+
+    'body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2d3d;background:#fff;padding:42px 48px}'+
+    'h1{font-size:14px;font-weight:800;letter-spacing:1px;color:#6b7684;text-transform:uppercase}'+
+    'h2{font-size:26px;font-weight:800;color:#243b53;margin:4px 0 2px}'+
+    '.sub{font-size:12.5px;color:#6b7684}'+
+    'table{width:100%;border-collapse:collapse;margin-top:22px;font-size:12.5px}'+
+    'th,td{border:1px solid #d7dee6;padding:9px 11px;text-align:left;vertical-align:top}'+
+    'thead th{background:#233a52;color:#fff;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}'+
+    'thead th.it{width:150px}'+
+    'tbody th.it{background:#f3f6f8;font-weight:700;width:150px}'+
+    'td .opt{padding:2px 0}'+
+    'td .opt .mk{font-weight:700;color:#36506b}'+
+    'td .opt.barato{color:#0e8a5f;font-weight:700}'+
+    'td .opt.eleg{background:#fff6d6;border-radius:4px;padding:2px 5px;font-weight:700}'+
+    'td.barato{background:#e3f5ee;color:#0e8a5f;font-weight:800}'+
+    'td.mut{color:#9aa4b2}'+
+    'tr.tot th,tr.tot td{background:#eef2f6;font-weight:800;font-size:13.5px}'+
+    '.leg{margin-top:16px;font-size:11px;color:#8b93a1}'+
+    '.bar{position:fixed;top:14px;right:16px;display:flex;gap:8px;z-index:9}'+
+    '.bar button{font:inherit;font-size:13px;padding:8px 14px;border-radius:8px;border:1px solid #233a52;background:#233a52;color:#fff;cursor:pointer}'+
+    '.bar button.g{background:#fff;color:#233a52}'+
+    '@media print{.bar{display:none}body{padding:0}}'+
+    '</style></head><body>'+
+    '<div class="bar"><button onclick="window.print()">Imprimir / Guardar PDF</button><button class="g" onclick="window.close()">Cerrar</button></div>'+
+    '<h1>Comparativo de presupuestos</h1><h2>'+esc(c.titulo||'Sin título')+'</h2><div class="sub">Fecha: '+fFecha(c.fecha)+'</div>'+
+    '<table><thead><tr>'+ths+'</tr></thead><tbody>'+filas+totRow+'</tbody></table>'+
+    '<div class="leg">Resaltado verde: precio más bajo de cada fila. Fondo amarillo con ✓: opción elegida. El total por proveedor usa la opción elegida, o la más barata si no marcaste ninguna.</div>'+
+    '</body></html>';
+  const w=window.open('', 'comparativo_taller');
+  if(!w) return toast('Permití las ventanas emergentes para ver el comparativo.');
+  w.document.open(); w.document.write(html); w.document.close(); w.focus();
+}
+
 /* ================= SINCRONIZACIÓN (Firebase) ================= */
 const FIREBASE_EMBED = {
   apiKey: "AIzaSyDQoCViDGHmqkFt6GQjOsWFjJgEfq3I31E",
@@ -4947,7 +5216,7 @@ function agregarTarea(){
 function toggleTarea(id){ const t=db.tareas.find(x=>x.id===id); if(!t) return; t.hecha=!t.hecha; t.hechaEl=t.hecha?hoy():''; guardar(); renderTareas(); }
 function borrarTarea(id){ db.tareas=db.tareas.filter(x=>x.id!==id); guardar(); renderTareas(); }
 function limpiarTareasHechas(){ if(!db.tareas.some(t=>t.hecha)) return; if(!confirm('¿Eliminar todas las tareas hechas?')) return; db.tareas=db.tareas.filter(t=>!t.hecha); guardar(); renderTareas(); toast('Tareas hechas eliminadas.'); }
-function render(){ renderPanel(); renderOTs(); renderProvs(); renderInv(); renderFact(); renderTurnos(); renderConta(); renderTareas(); renderClientes(); }
+function render(){ renderPanel(); renderOTs(); renderProvs(); renderInv(); renderFact(); renderTurnos(); renderConta(); renderTareas(); renderClientes(); renderComparativos(); }
 document.querySelectorAll('.velo').forEach(v=>v.addEventListener('mousedown',e=>{ if(e.target===v){ v.classList.remove('on'); if(pendienteRender && !hayModalAbierto()){ pendienteRender=false; render(); } } }));
 verDocCompartido().then(es=>{ render(); if(!es) initSync(); });
 </script>
