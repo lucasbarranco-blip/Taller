@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-08-09d logo-tq-fit -->
+<!-- build 2026-08-09e logo-tq-presu-120 -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -4624,7 +4624,7 @@ function armarHoja(o, modo){
   const demoMarca = esDemo() ? '<div class="h-demo-marca"><span>VERSIÓN DE PRUEBA · SIN VALIDEZ</span></div>' : '';
   $('hoja').innerHTML =
     demoMarca + marca +
-    '<div class="h-top"><div class="h-logo"><img src="'+logo+'" alt=""'+(o.soc==='AT'?'':' style="width:auto;height:auto;max-width:248px;max-height:62px;object-fit:contain"')+'><div class="rz">'+esc(cfg.rz)+'<small>'+esc(cfg.sub)+(cfg.cuit?' · CUIT '+esc(cfg.cuit):'')+'</small>'+
+    '<div class="h-top"><div class="h-logo"><img src="'+logo+'" alt=""'+(o.soc==='AT'?'':' style="width:auto;height:auto;max-width:120px;max-height:62px;object-fit:contain"')+'><div class="rz">'+esc(cfg.rz)+'<small>'+esc(cfg.sub)+(cfg.cuit?' · CUIT '+esc(cfg.cuit):'')+'</small>'+
     (cfg.dir?'<small style="letter-spacing:.02em;text-transform:none">'+esc(cfg.dir)+(cfg.tel?' · Tel. '+esc(cfg.tel):'')+'</small>':'')+'</div></div>'+
     '<div class="h-tit"><div class="p"'+(modo==='cliente'?' style="font-size:22px;letter-spacing:.04em"':'')+'>'+(modo==='cliente'?docTit:'ORDEN DE TRABAJO')+'</div><div class="nro">N° '+esc(o.numero)+'</div></div></div>'+
     (modo==='cliente' ? metaCliente : '')+
