@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-08-09h logo-tq-multimarca-210 -->
+<!-- build 2026-08-09i arca-detalle-error -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -3353,7 +3353,7 @@ async function confirmarFactura(){
     if(btn){ btn.disabled=true; btn.textContent='Emitiendo…'; }
     toast('Emitiendo comprobante en ARCA…');
     try{ arcaData = await facturarConArca(factOT, $('fTipo').value); }
-    catch(e){ if(btn){ btn.disabled=false; btn.textContent='Facturar'; } const m=(e&&e.message)||''; const amable=/token|sign|venci|expir/i.test(m) ? 'No se pudo facturar: la conexión con ARCA se venció. Se renueva sola cada pocas horas — probá de nuevo en unos minutos. Si sigue, avisá a soporte para renovar el token.' : ('No se pudo facturar en ARCA: '+m); toast(amable, 9000); return; }
+    catch(e){ if(btn){ btn.disabled=false; btn.textContent='Facturar'; } const m=(e&&e.message)||''; const amable=/token|sign|venci|expir/i.test(m) ? 'No se pudo facturar: la conexión con ARCA se venció. Se renueva sola cada pocas horas — probá de nuevo en unos minutos. Si sigue, avisá a soporte para renovar el token.' : ('No se pudo facturar en ARCA: '+m); console.error('ARCA error:', m); toast(amable+(m?('  —  Detalle ARCA: '+m):''), 16000); return; }
     if(btn){ btn.disabled=false; btn.textContent='Facturar'; }
   }
   const pago = [...db.pagos].reverse().find(p=>p.ot===factOT.numero) || {};
@@ -3563,7 +3563,7 @@ async function gwEmitir(){
   const body={ ptoVta:+a.ptoVta, receptor, items, total, ticket:otId, ventaId:otId, concepto:3, fchServDesde:hh, fchServHasta:hh, fchVtoPago:hh };
   let data;
   try{ data=await llamarWorker(soc, body); }
-  catch(e){ if(btn){ btn.disabled=false; btn.textContent='Emitir Factura ARCA'; } const m=(e&&e.message)||''; return toast(/token|sign|venci|expir/i.test(m)?'No se pudo facturar: la conexión con ARCA se venció, probá en unos minutos.':'No se pudo facturar: '+m, 9000); }
+  catch(e){ if(btn){ btn.disabled=false; btn.textContent='Emitir Factura ARCA'; } const m=(e&&e.message)||''; console.error('ARCA error:', m); const amable2=/token|sign|venci|expir/i.test(m)?'No se pudo facturar: la conexión con ARCA se venció, probá en unos minutos.':'No se pudo facturar: '+m; return toast(amable2+(m?('  —  Detalle ARCA: '+m):''), 16000); }
   if(btn){ btn.disabled=false; btn.textContent='Emitir Factura ARCA'; }
   const receptorSnap={ nombre:(cl.razon||cl.nombre)||'', cuit:cl.cuit||'', condiva:cl.condiva||'Consumidor Final', dom:(cl.domFisc||cl.dir)||'' };
   const lineasSnap=lineas.map(l=>({ desc:l.desc, cant:1, unidad:'unidades', precio:l.precio, iva:ivaDef }));
